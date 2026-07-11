@@ -1,0 +1,2 @@
+[console_scripts]
+ytshorts-ai = ytshorts_ai.cli:main

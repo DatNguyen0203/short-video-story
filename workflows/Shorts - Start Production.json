@@ -1,0 +1,120 @@
+{
+  "name": "Shorts - Start Production",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "shorts-start",
+        "responseMode": "lastNode"
+      },
+      "id": "WebhookStart",
+      "name": "Webhook Start",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [260, 280]
+    },
+    {
+      "parameters": {
+        "operation": "lookup",
+        "documentId": "={{$env.VIDEO_QUEUE_SPREADSHEET_ID}}",
+        "sheetName": "={{$env.VIDEO_QUEUE_SHEET_NAME}}",
+        "columnToMatchOn": "idea_id",
+        "value": "={{$json.idea_id}}"
+      },
+      "id": "LookupRow",
+      "name": "Lookup Queue Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [520, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://shorts_api:8001/generate-script-package",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"idea_id\": $json.idea_id, \"title_hint\": $json.title_hint, \"content_direction\": $json.content_direction, \"full_script\": $json.full_script, \"language\": $json.language || \"en\"}"
+      },
+      "id": "GenerateScriptPackage",
+      "name": "Generate Script Package",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [810, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://shorts_api:8001/generate-images",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"idea_id\": $json.idea_id}"
+      },
+      "id": "GenerateImages",
+      "name": "Generate Images",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1070, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://shorts_api:8001/generate-voiceover",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"idea_id\": $json.idea_id}"
+      },
+      "id": "GenerateVoiceover",
+      "name": "Generate Voiceover",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1330, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://shorts_api:8001/render-video",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"idea_id\": $json.idea_id, \"burn_plain_subtitles\": true}"
+      },
+      "id": "RenderVideo",
+      "name": "Render Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1590, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://shorts_api:8001/generate-youtube-metadata",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"idea_id\": $json.idea_id}"
+      },
+      "id": "GenerateMetadata",
+      "name": "Generate Metadata",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1850, 280]
+    }
+  ],
+  "connections": {
+    "Webhook Start": {
+      "main": [[{"node": "Lookup Queue Row", "type": "main", "index": 0}]]
+    },
+    "Lookup Queue Row": {
+      "main": [[{"node": "Generate Script Package", "type": "main", "index": 0}]]
+    },
+    "Generate Script Package": {
+      "main": [[{"node": "Generate Images", "type": "main", "index": 0}]]
+    },
+    "Generate Images": {
+      "main": [[{"node": "Generate Voiceover", "type": "main", "index": 0}]]
+    },
+    "Generate Voiceover": {
+      "main": [[{"node": "Render Video", "type": "main", "index": 0}]]
+    },
+    "Render Video": {
+      "main": [[{"node": "Generate Metadata", "type": "main", "index": 0}]]
+    }
+  }
+}

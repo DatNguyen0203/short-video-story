@@ -1,0 +1,60 @@
+Metadata-Version: 2.4
+Name: ytshorts-ai
+Version: 0.1.0
+Summary: Automated YouTube Shorts pipeline modules: scriptgen, imagegen, vogen
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: openai>=1.40.0
+Requires-Dist: SQLAlchemy>=2.0.0
+Requires-Dist: typer>=0.12.0
+Requires-Dist: pydantic>=2.7.0
+Requires-Dist: python-dotenv>=1.0.1
+Requires-Dist: httpx>=0.27.0
+Requires-Dist: rich>=13.7.1
+
+# ytshorts-ai (first 3 modules)
+
+Implements the first 3 modules in your automated YouTube Shorts pipeline:
+
+1. **scriptgen**: input CSV (`Title`, `Content Guidelines`) → generates script sections + image prompts + YouTube metadata and saves to an SQL database.
+2. **imagegen**: input `script_id` → generates images for each section prompt and saves them to `outputs/images/<script_id>/` (filenames are the section numbers).
+3. **vogen**: input `script_id` (+ voice options) → generates a single voiceover WAV file under `outputs/vo/<script_id>/`.
+
+## Setup
+
+```bash
+cd ytshorts-ai
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .
+cp .env.example .env
+```
+
+Fill in your API keys inside `.env`.
+
+## Quickstart
+
+```bash
+# 1) init DB
+python -m ytshorts_ai init-db
+
+# 2) generate scripts/prompts/metadata from CSV
+python -m ytshorts_ai scriptgen --csv examples/input_titles.csv
+
+# 3) generate images for one script
+python -m ytshorts_ai imagegen --script-id 1
+
+# 4) generate voiceover for one script
+python -m ytshorts_ai vogen --script-id 1 --style "Calm, confident Vietnamese male voice, clear pacing."
+```
+
+## Database
+
+Default database is SQLite at `data/ytshorts.db`. You can change it via `DATABASE_URL` in `.env`.
+
+## Notes
+
+- Module 1 uses `OPENAI_TEXT_MODEL` (default `gpt-5.2`).
+- Module 2 uses `OPENAI_IMAGE_MODEL` (default `GPT-image-1.5`).
+- Module 3 uses Gemini Native TTS via `https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`.

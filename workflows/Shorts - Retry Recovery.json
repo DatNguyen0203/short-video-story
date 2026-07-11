@@ -1,0 +1,35 @@
+{
+  "name": "Shorts - Retry Recovery",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "shorts-retry",
+        "responseMode": "lastNode"
+      },
+      "id": "WebhookRetry",
+      "name": "Webhook Retry",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [260, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://shorts_api:8001/generate-script-package",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"idea_id\": $json.idea_id, \"title_hint\": $json.title_hint, \"content_direction\": $json.content_direction, \"full_script\": $json.full_script, \"language\": $json.language || \"en\"}"
+      },
+      "id": "ReplayFromStage",
+      "name": "Replay From Stage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [560, 280]
+    }
+  ],
+  "connections": {
+    "Webhook Retry": {
+      "main": [[{"node": "Replay From Stage", "type": "main", "index": 0}]]
+    }
+  }
+}

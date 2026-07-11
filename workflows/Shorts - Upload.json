@@ -1,0 +1,35 @@
+{
+  "name": "Shorts - Upload",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "shorts-upload",
+        "responseMode": "lastNode"
+      },
+      "id": "WebhookUpload",
+      "name": "Webhook Upload",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [260, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://shorts_api:8001/upload-youtube",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"idea_id\": $json.idea_id}"
+      },
+      "id": "UploadYoutube",
+      "name": "Upload YouTube",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [560, 280]
+    }
+  ],
+  "connections": {
+    "Webhook Upload": {
+      "main": [[{"node": "Upload YouTube", "type": "main", "index": 0}]]
+    }
+  }
+}

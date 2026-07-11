@@ -1,0 +1,52 @@
+{
+  "name": "Shorts - Render + Metadata",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "shorts-render",
+        "responseMode": "lastNode"
+      },
+      "id": "WebhookRender",
+      "name": "Webhook Render",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [260, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://shorts_api:8001/render-video",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"idea_id\": $json.idea_id, \"burn_plain_subtitles\": true}"
+      },
+      "id": "RenderVideo",
+      "name": "Render Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [560, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://shorts_api:8001/generate-youtube-metadata",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"idea_id\": $json.idea_id}"
+      },
+      "id": "GenerateMetadata",
+      "name": "Generate Metadata",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [850, 280]
+    }
+  ],
+  "connections": {
+    "Webhook Render": {
+      "main": [[{"node": "Render Video", "type": "main", "index": 0}]]
+    },
+    "Render Video": {
+      "main": [[{"node": "Generate Metadata", "type": "main", "index": 0}]]
+    }
+  }
+}
